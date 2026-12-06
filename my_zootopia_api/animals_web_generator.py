@@ -1,0 +1,84 @@
+import json
+from pathlib import Path
+
+DATA_DIR = Path(__file__).parent / "data"
+JSON_FILE = DATA_DIR / "animals_data.json"
+HTML_TEMP_FILE = DATA_DIR / "animals_template.html"
+HTML_FILE = DATA_DIR / "animals.html"
+PLACEHOLDER = "__REPLACE_ANIMALS_INFO__"
+
+
+def load_animal_data() -> list[dict]:
+    """Load animals from the JSON file; return an empty list on error."""
+    animals: list[dict] = []
+    try:
+        with open(JSON_FILE) as fileobj:
+            animals = json.load(fileobj)
+    except OSError:
+        print("animals_data.json not found")
+        animals = []
+    except json.JSONDecodeError as err:
+        print(f"animals_data.json is not valid JSON: {err}")
+        animals = []
+
+    return animals
+
+
+def animal_info_list(animal_data: list[dict]) -> str:
+    """Return the HTML cards for all animals as one string."""
+    cards = "".join(serialize_animal(animal) for animal in animal_data)
+    return cards
+
+
+def serialize_animal(animal: dict) -> str:
+    """Return an HTML <li> card for a single animal."""
+    characteristics = animal.get("characteristics", {})
+    name = animal.get("name", "")
+    diet = characteristics.get("diet", "")
+    locations = ", ".join(animal.get("locations", []))
+    animal_type = characteristics.get("type", "")
+
+    card = '<li class="cards__item">\n'
+    card += f'  <div class="card__title">{name}</div>\n'
+    card += '  <ul class="card__text">\n'
+    card += f"    <li><strong>Diet:</strong> {diet}</li>\n"
+    card += f"    <li><strong>Location:</strong> {locations}</li>\n"
+    if animal_type:
+        card += f"    <li><strong>Type:</strong> {animal_type}</li>\n"
+    card += "  </ul>\n"
+    card += "</li>\n"
+    return card
+
+
+def load_template() -> str:
+    """Return the HTML template's contents, or an empty string on error."""
+    try:
+        with open(HTML_TEMP_FILE) as fileobj:
+            return fileobj.read()
+    except OSError:
+        print("animals_template.html not found")
+        return ""
+
+
+def write_html(content: str) -> None:
+    """Write the finished HTML to animals.html."""
+    try:
+        with open(HTML_FILE, "w") as fileobj:
+            fileobj.write(content)
+    except OSError as err:
+        print(f"Could not write animals.html: {err}")
+
+
+def main() -> None:
+    """Build animals.html by filling the template with animal cards."""
+    template = load_template()
+    if not template:
+        return
+
+    animal_data = load_animal_data()
+    cards = f'<ul class="cards">\n{animal_info_list(animal_data)}</ul>'
+    write_html(template.replace(PLACEHOLDER, cards))
+
+
+if __name__ == "__main__":
+    main()
