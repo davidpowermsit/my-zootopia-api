@@ -5,11 +5,13 @@
 
 An HTML-based catalogue of animals.
 
-my-zootopia-api reads animal data (name, diet, locations and type) from
-`my_zootopia_api/data/animals_data.json`, turns each animal into an HTML card, and
-inserts the cards into `my_zootopia_api/data/animals_template.html`. The finished
-page is written to `my_zootopia_api/data/animals.html`, which you can open in any
-web browser.
+my-zootopia-api fetches animal data (name, diet, locations and type) from the
+[API Ninjas Animals API](https://api-ninjas.com/api/animals), turns each animal
+into an HTML card, and inserts the cards into
+`my_zootopia_api/data/animals_template.html`. The finished page is written to
+`my_zootopia_api/data/animals.html`, which you can open in any web browser.
+
+The API requires a free API Ninjas account and API key.
 
 ## Requirements
 
