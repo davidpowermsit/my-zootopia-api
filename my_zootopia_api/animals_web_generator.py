@@ -1,27 +1,24 @@
-import json
 from pathlib import Path
 
+import httpx
+
+from my_zootopia_api.settings import API_KEY, BASE_URL
+from my_zootopia_api.web import AnimalsApi
+
 DATA_DIR = Path(__file__).parent / "data"
-JSON_FILE = DATA_DIR / "animals_data.json"
 HTML_TEMP_FILE = DATA_DIR / "animals_template.html"
 HTML_FILE = DATA_DIR / "animals.html"
 PLACEHOLDER = "__REPLACE_ANIMALS_INFO__"
 
 
-def load_animal_data() -> list[dict]:
-    """Load animals from the JSON file; return an empty list on error."""
-    animals: list[dict] = []
+def fetch_animals(name: str) -> list[dict]:
+    """Search the API for animals called 'name'; return [] on any failure."""
     try:
-        with open(JSON_FILE) as fileobj:
-            animals = json.load(fileobj)
-    except OSError:
-        print("animals_data.json not found")
-        animals = []
-    except json.JSONDecodeError as err:
-        print(f"animals_data.json is not valid JSON: {err}")
-        animals = []
-
-    return animals
+        with AnimalsApi(BASE_URL, API_KEY) as api:
+            return api.search(name)
+    except (httpx.HTTPError, ValueError, TypeError) as err:
+        print(f"Could not fetch animals: {err}")
+        return []
 
 
 def animal_info_list(animal_data: list[dict]) -> str:
@@ -75,7 +72,8 @@ def main() -> None:
     if not template:
         return
 
-    animal_data = load_animal_data()
+    animal_name = input("Enter a name of an animal: ").strip()
+    animal_data = fetch_animals(animal_name)
     cards = f'<ul class="cards">\n{animal_info_list(animal_data)}</ul>'
     write_html(template.replace(PLACEHOLDER, cards))
 
