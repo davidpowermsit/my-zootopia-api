@@ -65,7 +65,7 @@ def main() -> None:
         return
 
     animal_name = input("Enter a name of an animal: ").strip()
-    animal_data = data_fetcher.fetch_data(animal_name)
+    animal_data = data_fetcher.fetch_data(animal_name)  # terrible name :P
     if animal_data:
         content = f'<ul class="cards">\n{animal_info_list(animal_data)}</ul>'
     else:
