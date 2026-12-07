@@ -27,6 +27,11 @@ def animal_info_list(animal_data: list[dict]) -> str:
     return cards
 
 
+def not_found_message(name: str) -> str:
+    """Return an HTML message saying no animal called 'name' was found."""
+    return f'<h2>The animal "{name}" doesn\'t exist.</h2>'
+
+
 def serialize_animal(animal: dict) -> str:
     """Return an HTML <li> card for a single animal."""
     characteristics = animal.get("characteristics", {})
@@ -74,8 +79,12 @@ def main() -> None:
 
     animal_name = input("Enter a name of an animal: ").strip()
     animal_data = fetch_animals(animal_name)
-    cards = f'<ul class="cards">\n{animal_info_list(animal_data)}</ul>'
-    write_html(template.replace(PLACEHOLDER, cards))
+    if animal_data:
+        content = f'<ul class="cards">\n{animal_info_list(animal_data)}</ul>'
+    else:
+        content = not_found_message(animal_name)
+    write_html(template.replace(PLACEHOLDER, content))
+    print("Website was successfully generated to the file animals.html.")
 
 
 if __name__ == "__main__":
